@@ -11,11 +11,13 @@ import RyzenControllerAppContext, {
 import RyzenAdjScene from "../scenes/RyzenAdjScene";
 import PresetsScene from "../scenes/PresetsScene";
 import SettingsScene from "../scenes/SettingsScene";
+import AboutScene from "../scenes/AboutScene";
 import NotificationContext from "../contexts/NotificationContext";
 import { getTranslation } from "../contexts/LocaleContext";
 import StatusScene from "./StatusScene";
-const electronSettings = window.require("electron-settings");
-const powerMonitor = window.require("electron").remote.powerMonitor;
+import electronSettings from "../utils/settingsStore";
+const powerMonitor = window.require("@electron/remote").powerMonitor;
+const ipcRenderer = window.require("electron").ipcRenderer;
 
 const settingsSaveSuccessText = getTranslation(
   "notification.settingsSaveSuccess",
@@ -71,6 +73,14 @@ class Scene extends React.Component<{}, RyzenControllerAppContextType> {
     if (window.require("os").platform() === "win32") {
       this.handleBatteryStatusChange();
     }
+
+    ipcRenderer.on("apply-preset-from-tray", (_event: any, presetName: string) => {
+      const target = this.state.presets[presetName];
+      if (target) {
+        this.updateCurrentSettings(target);
+        executeRyzenAdjUsingPreset(presetName, target);
+      }
+    });
   }
 
   componentDidUpdate() {
@@ -183,6 +193,9 @@ class Scene extends React.Component<{}, RyzenControllerAppContextType> {
           </Route>
           <Route exact path="/settings">
             <SettingsScene />
+          </Route>
+          <Route exact path="/about">
+            <AboutScene />
           </Route>
         </Switch>
       </RyzenControllerAppContext.Provider>

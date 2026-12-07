@@ -22,11 +22,19 @@ class RyzenAdjOptionForm extends React.PureComponent<RyzenAdjOptionFormProps, Ry
     return (
       <RyzenControllerAppContext.Consumer>
         {ryzenControllerAppContext => {
-          const isEnabled = ryzenControllerAppContext.currentSettings[this.props.option.ryzenadj_arg]?.enabled;
-          const value =
-            ryzenControllerAppContext.currentSettings[this.props.option.ryzenadj_arg].value || this.state.value;
+          const entry = ryzenControllerAppContext.currentSettings[this.props.option.ryzenadj_arg];
+          const isEnabled = entry?.enabled;
+          const value = typeof entry?.value === "number" ? entry.value : this.state.value;
           if (!isEnabled) {
             return null;
+          }
+
+          if (this.props.option.isFlag) {
+            return (
+              <div className="uk-margin-small-left uk-margin-small-top">
+                <span className="uk-label uk-label-success">Ativo ({this.props.option.ryzenadj_arg})</span>
+              </div>
+            );
           }
 
           return (
@@ -64,7 +72,10 @@ class RyzenAdjOptionForm extends React.PureComponent<RyzenAdjOptionFormProps, Ry
     const name: RyzenAdjArguments = this.props.option.ryzenadj_arg;
     const _this = this;
     return function(event: React.ChangeEvent<HTMLInputElement>): void {
-      let value = parseInt(event.target.value);
+      let value = parseInt(event.target.value, 10);
+      if (Number.isNaN(value)) {
+        return;
+      }
       if (value < _this.props.option.min) {
         value = _this.props.option.min;
       }

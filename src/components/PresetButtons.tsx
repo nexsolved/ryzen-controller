@@ -1,4 +1,5 @@
 import * as React from "react";
+import UIkit from "uikit";
 import NotificationContext from "../contexts/NotificationContext";
 import RyzenControllerAppContext, { executeRyzenAdjUsingPreset } from "../contexts/RyzenControllerAppContext";
 import SysInfoContext from "../contexts/SysInfoContext";
@@ -68,24 +69,6 @@ class PresetButtons extends React.Component<PresetButtonsProps, {}> {
               >
                 {loadBtnText}
               </button>
-              <SysInfoContext.Consumer>
-                {sysinfo => (
-                  <PresetsOnlineContext.Consumer>
-                    {(presetsOnlineContext: PresetsOnlineContextType) => (
-                      <button
-                        className="uk-button uk-button-small uk-button-default"
-                        onClick={this.uploadPreset(
-                          presetsOnlineContext,
-                          sysinfo.signature,
-                          sysinfo.permissiveSignature
-                        )}
-                      >
-                        {uploadBtnText}
-                      </button>
-                    )}
-                  </PresetsOnlineContext.Consumer>
-                )}
-              </SysInfoContext.Consumer>
             </div>
           </div>
         )}
@@ -125,9 +108,7 @@ class PresetButtons extends React.Component<PresetButtonsProps, {}> {
       const uploadPresetConfirmationTextVariable = variablesInTranslation(uploadPresetConfirmationText, {
         preset: this.props.presetName,
       });
-      window
-        .require("uikit")
-        .modal.confirm(uploadPresetConfirmationTextVariable)
+      UIkit.modal.confirm(uploadPresetConfirmationTextVariable)
         .then(() => {
           presetsOnlineContext
             .uploadPreset({
@@ -169,8 +150,7 @@ class PresetButtons extends React.Component<PresetButtonsProps, {}> {
       const confirmDeletionTextVariable = variablesInTranslation(confirmDeletionText, {
         preset: this.props.presetName,
       });
-      require("uikit")
-        .modal.confirm(confirmDeletionTextVariable)
+      UIkit.modal.confirm(confirmDeletionTextVariable)
         .then(() => {
           ryzenControllerAppContext.removePreset(this.props.presetName);
         })

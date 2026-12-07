@@ -1,24 +1,25 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
+# Dependencies
 /node_modules
 /.pnp
 .pnp.js
 
-# testing
+# Testing
 /coverage
 
-# production
+# Production & Electron builds
 /build
 /dist
+/dist-*
 
-# misc
+# Misc / Diagnostics
 .DS_Store
+.agents/
+Abrir-Ryzen-Controller-5800H-Admin.bat
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
-
+diagnostico-ryzenadj.txt
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

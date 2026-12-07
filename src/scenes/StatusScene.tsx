@@ -4,7 +4,7 @@ import { ryzenAdjProcess } from "../contexts/RyzenAdjContext";
 import { getTranslation } from "../contexts/LocaleContext";
 import LightModeContext from "../contexts/LightModeContext";
 import { appContextSettingsKey, RyzenControllerSettingsDefinitions } from "../contexts/RyzenControllerAppContext";
-const electronSettings = window.require("electron-settings");
+import electronSettings from "../utils/settingsStore";
 
 enum State {
   Init,
@@ -109,19 +109,28 @@ class PresetsScene extends React.Component {
                     id="gauge-temp-current"
                     textColor={lightModeContext.mode === "light" ? "#000" : "#fff"}
                     nrOfLevels={10}
-                    percent={(this.data["THM VALUE CORE"] || 0) / this.data["THM LIMIT CORE"] - 0.2}
+                    percent={Math.min(1, Math.max(0, (this.data["THM VALUE CORE"] || 0) / (this.data["THM LIMIT CORE"] || 105)))}
                     formatTextValue={v => Math.round(this.data["THM VALUE CORE"]) + " °c"}
                   />
                   <label className="uk-label">{i18n.thmValueCore}</label>
                 </div>
-                {this.data["PPT VALUE APU"] ? (
+                {(this.data["PPT VALUE APU"] || this.data["STAPM VALUE"]) ? (
                   <div className="uk-flex uk-flex-column uk-flex-middle uk-box-shadow-medium uk-padding-small">
                     <GaugeChart
                       id="gauge-tdp-current"
                       textColor={lightModeContext.mode === "light" ? "#000" : "#fff"}
                       nrOfLevels={10}
-                      percent={(this.data["PPT VALUE APU"] || 0) / this.data["PPT LIMIT APU"]}
-                      formatTextValue={v => Math.round(this.data["PPT VALUE APU"] * 10) / 10 + " w"}
+                      percent={Math.min(
+                        1,
+                        Math.max(
+                          0,
+                          (this.data["PPT VALUE APU"] || this.data["STAPM VALUE"] || 0) /
+                            (this.data["PPT LIMIT APU"] || this.data["STAPM LIMIT"] || 45)
+                        )
+                      )}
+                      formatTextValue={v =>
+                        Math.round((this.data["PPT VALUE APU"] || this.data["STAPM VALUE"] || 0) * 10) / 10 + " w"
+                      }
                     />
                     <label className="uk-label">{i18n.pptValueApu}</label>
                   </div>

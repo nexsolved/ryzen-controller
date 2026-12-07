@@ -27,6 +27,7 @@
   "appContext.minimizeOnLaunch.name": "Minimize on launch",
   "appContext.ryzenAdjPath.name": "RyzenAdj path",
   "sceneSelector.settingsTitle": "Settings",
+  "sceneSelector.aboutTitle": "About",
   "sceneSelector.powerTitle": "Power",
   "sceneSelector.statusTitle": "Status",
   "ryzenAdj.slowTime.desc": "This defines the period to be used out of boost period to deliver a constant power to be delivered to the socket.",

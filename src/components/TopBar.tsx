@@ -1,14 +1,40 @@
 import * as React from "react";
+import UIkit from "uikit";
 import logo from "../assets/icon.png";
 import Badge from "./Badge";
 import LightModeContext from "../contexts/LightModeContext";
-import { getTranslation } from "../contexts/LocaleContext";
-import AppVersion from "../contexts/AppVersion";
-
-const beerText = getTranslation("topbar.beer", "Buy us some beers ❤️");
-const discordText = getTranslation("topbar.discord", "Ask for help");
+import SysInfoContext from "../contexts/SysInfoContext";
+import NotificationContext from "../contexts/NotificationContext";
+import {
+  CURRENT_APP_VERSION,
+  GITHUB_RELEASES_URL,
+  checkForGithubUpdate,
+  UpdateCheckResult,
+} from "../utils/updater";
 
 function TopBar() {
+  const [updateInfo, setUpdateInfo] = React.useState<UpdateCheckResult | null>(null);
+
+  React.useEffect(() => {
+    let active = true;
+    const timer = setTimeout(() => {
+      checkForGithubUpdate().then(res => {
+        if (!active) return;
+        if (res.hasUpdate) {
+          setUpdateInfo(res);
+          NotificationContext.success(
+            `Nova versão disponível (${res.latestVersion})! Clique no botão verde no topo para baixar.`,
+            "github_update"
+          );
+        }
+      });
+    }, 1500);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, []);
+
   return (
     <header className="app-header">
       <div
@@ -20,41 +46,46 @@ function TopBar() {
       >
         <img src={logo} alt="Ryzen Controller" style={{ padding: "10px" }} />
       </div>
+      <SysInfoContext.Consumer>
+        {sysinfo => {
+          const cpuLabel =
+            sysinfo.cpu && sysinfo.cpu.brand
+              ? `${sysinfo.cpu.brand.replace(/with Radeon Graphics/i, "").trim()} • IdeaPad Gaming 3`
+              : "IdeaPad Gaming 3 • Ryzen 5000H";
+          return (
+            <Badge className="uk-margin-left badge" value={cpuLabel} onClick={() => {}} background="#1e87f0" />
+          );
+        }}
+      </SysInfoContext.Consumer>
       <Badge
         className="uk-margin-left badge"
-        value={AppVersion.semver}
-        onClick={openExternal("https://gitlab.com/ryzen-controller-team/ryzen-controller/releases")}
+        value={`v${CURRENT_APP_VERSION}`}
+        onClick={openExternal(GITHUB_RELEASES_URL)}
         background="#EE0000"
       />
-      <Badge
-        className="uk-margin-left badge"
-        value={beerText}
-        onClick={openExternal("https://www.patreon.com/ryzencontrollerteam")}
-        background="#888888"
-      />
-      <Badge
-        className="uk-margin-left badge"
-        value={discordText}
-        onClick={openExternal("https://discord.gg/8E7TxQmqv2")}
-        background="#888888"
-      />
+      {updateInfo && updateInfo.hasUpdate ? (
+        <Badge
+          className="uk-margin-left badge"
+          value={`⬆️ Atualização ${updateInfo.latestVersion}`}
+          onClick={openExternal(updateInfo.releaseUrl)}
+          background="#32d296"
+        />
+      ) : null}
       <LightModeContext.Consumer>
         {mode => (
           <Badge
             className="uk-margin-left badge"
-            value={mode.mode === "dark" ? "🌙 Dark" : "☀️ Light"}
+            value={mode.mode === "dark" ? "🌙 Escuro" : "☀️ Claro"}
             onClick={mode.switch}
-            background={mode.mode === "dark" ? "#888888" : "#888888"}
+            background="#888888"
           />
         )}
       </LightModeContext.Consumer>
       <Badge
         className="uk-margin-left badge"
-        value="🌐 Language"
+        value="🌐 Idioma"
         onClick={() => {
-          require("uikit")
-            .modal(document.getElementById("locale-selector-modal"))
-            .show();
+          UIkit.modal(document.getElementById("locale-selector-modal")!).show();
         }}
         background="#888888"
       />
@@ -62,14 +93,9 @@ function TopBar() {
   );
 }
 
-/**
- * This method open the given URL using external browser.
- * @param url The URL to be opened.
- * @return function
- */
 function openExternal(url: string) {
   return function openExternalNow() {
-    window.require("electron").remote.shell.openExternal(url);
+    window.require("@electron/remote").shell.openExternal(url);
   };
 }
 

@@ -12,8 +12,8 @@ import LightModeContext, { lightModeSettingsKey } from "./contexts/LightModeCont
 import { checkNewVersion } from "./contexts/RyzenControllerAppContext";
 import LocaleContext, { localeSettingsKey } from "./contexts/LocaleContext";
 import LocaleSelectorModal from "./components/LocaleSelectorModal";
+import electronSettings from "./utils/settingsStore";
 const si = window.require("systeminformation");
-const electronSettings = window.require("electron-settings");
 
 type AppState = {
   sysinfo: SysInfoState;
@@ -75,27 +75,40 @@ class App extends React.Component<{}, AppState> {
   }
 
   getLatestLocale(): AvailableLanguages {
-    return electronSettings.get(localeSettingsKey) || "en";
+    return electronSettings.get(localeSettingsKey) || "pt";
   }
 
   componentDidMount() {
     this._isMounted = true;
-    si.getAllData()
-      .then((data: SysInfoState) => {
-        data.signature = createMachineSignature(data);
-        data.permissiveSignature = createPermissiveMachineSignature(data);
-        if (this._isMounted) this.setState({ sysinfo: data });
-      })
-      .catch((error: string) => {
-        if (this._isMounted) {
-          this.setState({
-            sysinfo: {
-              ...this.state.sysinfo,
-              error: error,
-            },
-          });
-        }
-      });
+    // Carrega apenas as informacoes necessarias em segundo plano sem travar a abertura da janela
+    setTimeout(() => {
+      Promise.all([si.cpu(), si.system(), si.mem(), si.bios(), si.graphics()])
+        .then(([cpu, system, mem, bios, graphics]: any[]) => {
+          const data: SysInfoState = {
+            cpu,
+            system,
+            mem,
+            memLayout: false,
+            bios,
+            graphics,
+            signature: false,
+            permissiveSignature: false,
+          };
+          data.signature = createMachineSignature(data);
+          data.permissiveSignature = createPermissiveMachineSignature(data);
+          if (this._isMounted) this.setState({ sysinfo: data });
+        })
+        .catch((error: any) => {
+          if (this._isMounted) {
+            this.setState({
+              sysinfo: {
+                ...this.state.sysinfo,
+                error: String(error),
+              },
+            });
+          }
+        });
+    }, 300);
 
     checkNewVersion();
   }

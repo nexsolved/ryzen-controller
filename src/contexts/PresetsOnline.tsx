@@ -6,19 +6,13 @@ let context: PresetsOnlineContextType = {
   list: [],
   update() {},
   uploadPreset(preset) {
-    return new Promise(res => {
-      res();
-    });
+    return Promise.resolve({} as ApiPreset);
   },
   upvote() {
-    return new Promise(res => {
-      res();
-    });
+    return Promise.resolve({} as ApiPreset);
   },
   downvote() {
-    return new Promise(res => {
-      res();
-    });
+    return Promise.resolve({} as ApiPreset);
   },
 };
 

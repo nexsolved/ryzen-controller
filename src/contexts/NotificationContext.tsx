@@ -1,5 +1,5 @@
-const UIkit = require("uikit");
-const app = window.require("electron").remote.app;
+import UIkit from "uikit";
+const app = window.require("@electron/remote").app;
 
 type SystemNotifications = Array<Notification>;
 type GroupedSystemNotifications = {

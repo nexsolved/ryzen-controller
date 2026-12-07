@@ -1,13 +1,12 @@
 import { createContext } from "react";
 import LocaleTranslations from "../locales/LocaleTranslations";
 import AppVersion from "./AppVersion";
+import electronSettings from "../utils/settingsStore";
 const fs = window.require("fs");
-
-const electronSettings = window.require("electron-settings");
 const localeSettingsKey = `${AppVersion.string}.locale`;
 
 const LocaleContext = createContext({
-  is: "en",
+  is: "pt",
   change: (to: AvailableLanguages): void => {},
 });
 
@@ -90,25 +89,16 @@ function variablesInTranslation(sentence: string, variables: Record<string, stri
  * @param variables Variables to replace in the sentence
  */
 function getTranslation(id: string, fallback?: string, variables?: Record<string, string>): string {
-  const currentLocale = electronSettings.get(localeSettingsKey)
-    ? (electronSettings.get(localeSettingsKey) as AvailableLanguages)
-    : "en";
-  var sentence: string | undefined = LocaleTranslations[currentLocale][id];
+  const savedLocale = electronSettings.get(localeSettingsKey) as AvailableLanguages | undefined;
+  const currentLocale: AvailableLanguages = savedLocale && LocaleTranslations[savedLocale] ? savedLocale : "pt";
+  let sentence: string | undefined = LocaleTranslations[currentLocale][id];
 
-  if (!sentence && sentence !== "") {
-    console.warn(`Missing translation for ${id} in locale ${currentLocale}.`);
-
-    if (AppVersion.isDev) {
-      addKeyToLocale(id, currentLocale, fallback);
-    }
-  }
-
-  if (!sentence || currentLocale === "en") {
-    sentence = fallback ? fallback : id;
+  if (!sentence) {
+    sentence = LocaleTranslations["pt"][id] || fallback || id;
   }
 
   if (variables) {
-    variablesInTranslation(sentence, variables);
+    sentence = variablesInTranslation(sentence, variables);
   }
 
   return sentence;

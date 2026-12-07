@@ -30,8 +30,8 @@ class RyzenAdjOptionLabel extends React.PureComponent<RyzenAdjOptionLabelProps, 
       <RyzenControllerAppContext.Consumer>
         {ryzenControllerAppContext => (
           <div className="uk-grid-small form-label" uk-grid="">
-            <div className="uk-width-expend">
-              <h2 className="uk-flex uk-flex-middle">
+            <div className="uk-width-1-1">
+              <h2 className="uk-flex uk-flex-middle uk-margin-remove-bottom">
                 <label className="uk-pointer">
                   <input
                     className="uk-margin-right uk-checkbox"
@@ -47,6 +47,12 @@ class RyzenAdjOptionLabel extends React.PureComponent<RyzenAdjOptionLabelProps, 
                   uk-tooltip={`title: ${this.props.option.description}`}
                 />
               </h2>
+              <p
+                className="uk-text-meta uk-margin-remove-top uk-margin-small-bottom"
+                style={{ marginLeft: "36px", fontSize: "12.5px", lineHeight: 1.4 }}
+              >
+                {this.props.option.description}
+              </p>
             </div>
           </div>
         )}
@@ -59,10 +65,11 @@ class RyzenAdjOptionLabel extends React.PureComponent<RyzenAdjOptionLabelProps, 
       this.setState({
         enabled: event.target.checked,
       });
-      let newCurrentSettings: PartialRyzenAdjOptionListType = {
+      const currentEntry = ryzenControllerAppContext.currentSettings[this.props.option.ryzenadj_arg];
+      const newCurrentSettings: PartialRyzenAdjOptionListType = {
         [this.props.option.ryzenadj_arg]: {
           enabled: event.target.checked,
-          value: ryzenControllerAppContext.currentSettings[this.props.option.ryzenadj_arg].value,
+          value: typeof currentEntry?.value === "number" ? currentEntry.value : this.props.option.default,
         },
       };
       ryzenControllerAppContext.updateCurrentSettings(newCurrentSettings);

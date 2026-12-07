@@ -13,7 +13,7 @@ type BadgeProps = {
   color?: string;
 };
 
-const Badge: React.SFC<BadgeProps> = props => {
+const Badge: React.FC<BadgeProps> = props => {
   let _style = { ...style };
   if (props.background) {
     _style.background = props.background;

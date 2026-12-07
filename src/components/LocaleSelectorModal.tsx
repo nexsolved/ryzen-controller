@@ -17,6 +17,7 @@ export default function LocaleSelectorModal() {
                 locale.change(event.target.value as AvailableLanguages);
               }}
             >
+              <option value="pt">Português (Brasil)</option>
               <option value="en">English</option>
               <option value="es">Spanish</option>
               <option value="fr">Français</option>

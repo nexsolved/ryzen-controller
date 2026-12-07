@@ -1,119 +1,76 @@
-# Ryzen controller
+# Ryzen Controller — Lenovo IdeaPad Gaming 3 Edition (Ryzen 5000H)
 
-*_I'm looking for maintainers and reviewers, if you know Electron/React and have some spare times, please open an issue or ping `@storm1er#0376` or `@JamesCJ#2020` on [discord](https://discord.gg/M3hVqnT4pQ)._*
+Versão modernizada, traduzida para **Português (Brasil)** e calibrada especialmente para donos de notebooks **Lenovo IdeaPad Gaming 3 15ACH6 (82MJ)** com processadores **AMD Ryzen 5 5600H / Ryzen 7 5800H** (e compatível com outros notebooks Ryzen 5000H).
 
-Thanks to https://github.com/FlyGoat/RyzenAdj and his author, ryzenadj.exe is included (windows only for now).
+Baseado no projeto original [Ryzen Controller](https://gitlab.com/ryzen-controller-team/ryzen-controller) e alimentado pelo [FlyGoat/RyzenAdj](https://github.com/FlyGoat/RyzenAdj) **`v0.16.0`** estável.
 
-- [What's this?](#whats-this)
-- [Installation](#installation)
-  - [Windows](#windows)
-  - [Debian like](#debian-like)
-  - [Redhat like](#redhat-like)
-- [Troubleshoot, Q&A](#troubleshoot-qa)
-- [Development](#development)
-  - [Pre-requisite](#pre-requisite)
-  - [Dev install](#dev-install)
-  - [Building binaries and installers](#building-binaries-and-installers)
-    - [Using Windows](#using-windows)
-    - [Using Linux](#using-linux)
+---
 
-## Disclaimers & Cautions
+## Por que este projeto existe?
 
-- If you intend to use Ryzen Controller in a video/text post online (e.g. YouTube, Reddit) you must credit the Ryzen Controller team by linking to the Ryzen Controller website! We ask this so that viewers/readers can download the software from a trusted source and so the developers get the proper recognition for their work.
-- Ryzen Controller Team is not liable for any damages that my occur from using Ryzen Controller or RyzenADJ, Please use at your own risk!
-- If you wish to join us developing Ryzen Controller, please join the community [discord server](https://discord.gg/bFSP5C7Awf) and ping either  `@storm1er#0376` or `@TSGames#4130`.
+O **Lenovo IdeaPad Gaming 3 15ACH6** com Ryzen 5 5600H / Ryzen 7 5800H costuma bater **95°C–102°C** facilmente em jogos e uso pesado, gerando ruído alto e thermal throttling. O Ryzen Controller original foi descontinuado em 2021, não tinha tradução para português, usava `RyzenAdj` antigo e fechava completamente ao clicar no `X`.
 
-## What's this?
+Esta edição resolve tudo isso de forma simples e segura.
 
-- It's a little Ryzen Master for laptops.
-- Works best on 2xxx and 3xxx Ryzen series (4xxx series is experimental)
+---
 
-## Installation
+## O que foi melhorado
 
-### Windows
+- **100% em Português (PT-BR)** como idioma padrão, com **explicações simples e didáticas** logo abaixo de cada controle (dizendo o que faz e quais valores são seguros).
+- **4 Perfis Prontos calibrados para o IdeaPad Gaming 3** com aplicação em 1 clique na aba **Perfis** ou direto pelo **ícone na bandeja do Windows**:
 
-- Go to [release page](https://gitlab.com/ryzen-controller-team/ryzen-controller/-/releases)
-- Download the latest `Ryzen Controller Setup X.X.X.exe`
-- Enjoy!
+| Perfil | Temp. Máx | TDP Sustentado | Pico / Médio | Modo SMU | Indicação |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **IdeaPad Frio / Uso Diário** | `78°C` | `30W` | `38W / 34W` | Padrão | Uso diário, estudos, navegação e jogos leves com silêncio |
+| **IdeaPad Jogos Equilibrado** | `83°C` | `35W` | `45W / 40W` | Padrão | Jogos com GTX 1650 / RTX 3050 / 3060 — 10°C a 15°C mais frio sem perder FPS |
+| **IdeaPad Performance Máxima** | `90°C` | `54W` | `65W / 55W` | `--max-performance` | Jogos competitivos, renderização e compilação na tomada |
+| **IdeaPad Silencioso / Bateria** | `70°C` | `18W` | `25W / 20W` | `--power-saving` | Ventoinhas quase inaudíveis e maior duração de bateria |
 
-### Debian like
+- **Botão `X` minimiza para a bandeja do Windows:** nunca mais fecha o app por acidente. Para encerrar de verdade, clique com o botão direito no ícone perto do relógio → **Sair / Fechar**.
+- **Troca rápida de perfis pela bandeja do sistema** (botão direito no ícone → escolher o perfil).
+- **Auto-elevação para Administrador:** ao abrir o `Ryzen Controller.exe`, ele solicita automaticamente a permissão de Administrador (UAC) necessária para o `RyzenAdj` comunicar com a SMU do processador.
+- **Reaplicação automática a cada 60 segundos** (evita que a BIOS da Lenovo resete os limites após alguns minutos).
+- **Troca automática Tomada vs. Bateria** configurável na aba **Perfis**.
+- **Stack modernizada:** Electron 33 + Vite 6 + React 18 + `RyzenAdj v0.16.0` (sem o bug `0xC0000005` presente nas versões `v0.17`–`v0.19` no Windows).
 
-- Go to [RyzenAdj](https://github.com/FlyGoat/RyzenAdj) repo.
-- Download and build as explained in [Build requirements](https://github.com/FlyGoat/RyzenAdj#build-requirements).
-- Go to Ryzen Controller's [release page](https://gitlab.com/ryzen-controller-team/ryzen-controller/-/releases)
-- Download the latest `ryzen-controller_X.X.X_ARCH.deb` file.
-- `sudo dpkg -i ryzen-controller_X.X.X_ARCH.deb`
-- Launch with `sudo ryzencontroller`
-- Set the path to your freshly builded `ryzenadj` binary into the "settings" tab.
-- Enjoy!
+---
 
-### Redhat like
+## Nota sobre Undervolt (Curve Optimizer) no Ryzen 5000H
 
-- Go to [RyzenAdj](https://github.com/FlyGoat/RyzenAdj) repo.
-- Download and build as explained in [Build requirements](https://github.com/FlyGoat/RyzenAdj#build-requirements).
-- Go to Ryzen Controller's [release page](https://gitlab.com/ryzen-controller-team/ryzen-controller/-/releases)
-- Download the latest `ryzen-controller-X.X.X.ARCH.rpm` file.
-- `sudo rpm -u ryzen-controller-X.X.X.ARCH.rpm`
-- Launch with `sudo ryzencontroller`
-- Set the path to your freshly builded `ryzenadj` binary into the "settings" tab.
-- Enjoy!
+O controle de **Curve Optimizer (`--set-coall`)** está disponível na aba **CPU** para notebooks com processadores desbloqueados (como a linha **HX**), porém a própria AMD trava fisicamente o Curve Optimizer na SMU dos processadores móveis **5600H / 5800H**. Por isso, os 4 perfis prontos usam exclusivamente limites de **Temperatura + TDP (STAPM / Fast / Slow) + Modo SMU**, que funcionam 100% no IdeaPad Gaming 3.
 
-## Troubleshoot, Q&A
+---
 
-> I'm getting an error when installing ryzen controller on linux
+## Requisitos (Windows 10 / 11)
 
-_You may need to install `smartmontools` & `lm-sensors` packages to allow Ryzen Controller to work well._
-```bash
-# Install the app
-sudo dpkg -i ryzen-controller_x.x.x_amd64.deb
-# If you get error about missing dependencies
-sudo apt-get -f install
-# To ensure correct temperature and others sys-info
-sudo apt-get -y smartmontools lm-sensors
-```
+- Windows 10 ou Windows 11 (64-bit)
+- Executar como **Administrador** (o app já pede automaticamente ao abrir)
+- Caso o Windows 11 exiba erro de driver (`WinRing0` / `os_access`), verifique em **Segurança do Windows → Segurança do dispositivo → Isolamento de núcleo** se a opção **Integridade de memória** está bloqueando o driver `WinRing0x64.sys`.
 
-> Why yarn?
+---
 
-_See https://github.com/electron-userland/electron-builder/issues/1147#issuecomment-276284477_
+## Como compilar do código-fonte
 
-
-
-## Development
-
-**THIS PART IS ONLY FOR DEVELOPMENT PURPOSE, IF YOU JUST WANT TO USE RYZEN CONTROLLER, SEE THE [INSTALLATION](#installation) PART.**
-
-### Pre-requisite
-
-- NodeJS v10.18.0 or newer.
-- About building dependencies:
-  - No dependencies for windows installer
-  - See [electron-installer-debian requirements](https://github.com/electron-userland/electron-installer-debian#requirements)
-  - See [electron-installer-redhat requirements](https://github.com/electron-userland/electron-installer-redhat#requirements)
-
-### Dev install
+Requer **Node.js 18+** (testado até Node 26):
 
 ```bash
-cd project
-yarn install --frozen-lockfile # Please commit any change in yarn.lock/package.json in separated merge request
-yarn start # You may want to look at "start:*" scripts in package.json
+npm install --legacy-peer-deps
 ```
 
-### Building binaries and installers
-
-#### Using Windows
-
+### Gerar pasta pronta para executar (`dist/win-unpacked/Ryzen Controller.exe`)
 ```bash
-cd project
-yarn docker # may not be needed, depends on your machine
-yarn clean # You may want to look at "clean:*" scripts in package.json
-yarn dist-pack-win # You may want to look at "dist-pack:*" scripts in package.json
+npm run dist-unpack
 ```
 
-#### Using Linux
-
+### Gerar executável único portátil (ideal para subir em GitHub Releases)
 ```bash
-cd project
-yarn docker # may not be needed, depends on your machine
-yarn clean # You may want to look at "clean:*" scripts in package.json
-yarn dist-pack-linux # You may want to look at "dist-pack:*" scripts in package.json
+npm run dist-portable
 ```
+
+---
+
+## Créditos
+
+- **Esta edição (IdeaPad Gaming 3):** [nexsolved/ryzen-controller-ideapad-gaming-3](https://github.com/nexsolved/ryzen-controller-ideapad-gaming-3) por `gvbrielsv (@nexsolved)`
+- **Projeto original (descontinuado):** [Ryzen Controller Team](https://gitlab.com/ryzen-controller-team/ryzen-controller) (CC0-1.0)
+- **Backend de controle SMU:** [FlyGoat/RyzenAdj](https://github.com/FlyGoat/RyzenAdj) (LGPL)
