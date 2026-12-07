@@ -1,52 +1,85 @@
 import { createContext } from "react";
 import { getOptionDefinition, executeRyzenAdj, createRyzenAdjCommandLine } from "./RyzenAdjContext";
-import { isNumber } from "util";
-import compareVersions from "compare-versions";
+import { CURATED_5800H_PRESETS, buildFullPresetFromOverrides } from "./Presets5800H";
 import NotificationContext from "./NotificationContext";
 import { getTranslation } from "./LocaleContext";
 import AppVersion from "./AppVersion";
+import electronSettings from "../utils/settingsStore";
 
-const isDev = window.require("electron-is-dev");
-const electronSettings = window.require("electron-settings");
+const remote = window.require("@electron/remote");
+const isDev = !remote.app.isPackaged;
+const fileSystem = window.require("fs");
+const pathModule = window.require("path");
+
 const reApplyPeriodicallySettingsKey = `${AppVersion.string}.reApplyPeriodically`;
 const appContextSettingsKey = `${AppVersion.string}.appContext`;
-const fileSystem = window.require("fs");
 
 const invalidPresetText = getTranslation("appContext.invalidPreset", "Unable to apply invalid preset");
-const newReleaseAvailableText = getTranslation(
-  "appContext.newReleaseAvailable",
-  "A new release is available, please check the release tab."
-);
 const ryzenAdjPathWrongPathText = getTranslation(
   "appContext.ryzenAdjPath.wrongPath",
   "Path to ryzenadj.exe is wrong, please fix it in settings tab."
 );
 
-const defaultPreset = {
+const defaultPreset: RyzenAdjOptionListType = {
   "--slow-time=": { enabled: false, value: getOptionDefinition("--slow-time=").default },
   "--psi0-current=": { enabled: false, value: getOptionDefinition("--psi0-current=").default },
+  "--vrm-current=": { enabled: false, value: getOptionDefinition("--vrm-current=").default },
   "--vrmmax-current=": { enabled: false, value: getOptionDefinition("--vrmmax-current=").default },
   "--min-gfxclk=": { enabled: false, value: getOptionDefinition("--min-gfxclk=").default },
   "--max-gfxclk=": { enabled: false, value: getOptionDefinition("--max-gfxclk=").default },
   "--min-fclk-frequency=": { enabled: false, value: getOptionDefinition("--min-fclk-frequency=").default },
   "--max-fclk-frequency=": { enabled: false, value: getOptionDefinition("--max-fclk-frequency=").default },
   "--tctl-temp=": { enabled: false, value: getOptionDefinition("--tctl-temp=").default },
+  "--apu-skin-temp=": { enabled: false, value: getOptionDefinition("--apu-skin-temp=").default },
+  "--set-coall=": { enabled: false, value: getOptionDefinition("--set-coall=").default },
   "--stapm-limit=": { enabled: false, value: getOptionDefinition("--stapm-limit=").default },
   "--stapm-time=": { enabled: false, value: getOptionDefinition("--stapm-time=").default },
   "--fast-limit=": { enabled: false, value: getOptionDefinition("--fast-limit=").default },
   "--slow-limit=": { enabled: false, value: getOptionDefinition("--slow-limit=").default },
+  "--power-saving": { enabled: false, value: getOptionDefinition("--power-saving").default },
+  "--max-performance": { enabled: false, value: getOptionDefinition("--max-performance").default },
+};
+
+const getDefault5800HPresets = (): RyzenAdjOptionListNamedType => {
+  const presets: RyzenAdjOptionListNamedType = {};
+  for (const item of CURATED_5800H_PRESETS) {
+    presets[item.name] = buildFullPresetFromOverrides(defaultPreset, item.overrides);
+  }
+  return presets;
+};
+
+const mergeWithDefaultPreset = (partial?: PartialRyzenAdjOptionListType): RyzenAdjOptionListType => {
+  return {
+    ...defaultPreset,
+    ...(partial || {}),
+  };
 };
 
 const getRyzenAdjExecutablePath = function(): string {
-  const cwd = window.require("electron").remote.app.getAppPath();
-  let path: string | undefined = electronSettings.get(appContextSettingsKey)?.settings?.ryzenAdjPath;
-
-  if (path) {
-    return path;
+  const savedPath: string | undefined = electronSettings.get(appContextSettingsKey)?.settings?.ryzenAdjPath;
+  if (savedPath && fileSystem.existsSync(savedPath)) {
+    return savedPath;
   }
-  path = `${cwd}\\${isDev ? "public\\" : "build\\"}bin\\ryzenadj.exe`;
-  return path;
+
+  const appPath = remote.app.getAppPath();
+  const candidates = [
+    pathModule.join(appPath.replace("app.asar", "app.asar.unpacked"), "build", "bin", "ryzenadj.exe"),
+    pathModule.join(appPath, "build", "bin", "ryzenadj.exe"),
+    pathModule.join(appPath, "public", "bin", "ryzenadj.exe"),
+  ];
+
+  for (const candidate of candidates) {
+    if (fileSystem.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+
+  return isDev
+    ? pathModule.join(appPath, "public", "bin", "ryzenadj.exe")
+    : pathModule.join(appPath.replace("app.asar", "app.asar.unpacked"), "build", "bin", "ryzenadj.exe");
 };
+
+let reApplyTimerId: ReturnType<typeof setInterval> | null = null;
 
 const RyzenControllerSettingsDefinitions: RyzenControllerSettingDefinitionList = {
   autoStartOnBoot: {
@@ -65,7 +98,7 @@ const RyzenControllerSettingsDefinitions: RyzenControllerSettingDefinitionList =
     apply(toBeEnabled) {
       const platform: "win32" | "linux" = window.require("os").platform();
       const AutoLaunch = window.require("auto-launch");
-      let autoLaunch = new AutoLaunch({
+      const autoLaunch = new AutoLaunch({
         name: "Ryzen Controller",
       });
 
@@ -73,49 +106,34 @@ const RyzenControllerSettingsDefinitions: RyzenControllerSettingDefinitionList =
         if (platform === "linux") {
           return autoLaunch.isEnabled().then((isEnabled: boolean) => {
             try {
-              if (isEnabled) {
-                autoLaunch.disable();
-              }
-              if (toBeEnabled) {
-                autoLaunch.enable();
-              }
-              return true;
+              if (isEnabled) autoLaunch.disable();
+              if (toBeEnabled) autoLaunch.enable();
+              res(true);
             } catch (error) {
-              return error;
+              rej(error);
             }
           });
         } else if (platform === "win32") {
-          // Ensure the old autolaunch has been deleted.
           autoLaunch.isEnabled().then((isEnabled: boolean) => {
             try {
-              if (isEnabled) {
-                autoLaunch.disable();
-              }
+              if (isEnabled) autoLaunch.disable();
             } catch (error) {
               console.log(error);
             }
           });
 
-          // Handle new auto launch system.
-
-          // C:\git\ryzen-controller\dist\win-unpacked\resources\app.asar\..\app.asar.unpacked\
-          // workaround with vbs, since admin permissions exe is not suitable for autostart
-          let ryzenControllerPath = window
-            .require("electron")
-            .remote.app.getAppPath()
-            .split("\\");
-          delete ryzenControllerPath[ryzenControllerPath.length - 1];
-          ryzenControllerPath = ryzenControllerPath.join("\\");
-          const autostartVBS = ryzenControllerPath + "app.asar.unpacked\\build\\bin\\Ryzen Controller Autostart.vbs";
+          const appPath = remote.app.getAppPath().replace("app.asar", "app.asar.unpacked");
+          const autostartVBS = pathModule.join(appPath, "build", "bin", "Ryzen Controller Autostart.vbs");
 
           try {
-            window.require("electron").remote.app.setLoginItemSettings({
-              openAtLogin: toBeEnabled,
-              path: autostartVBS,
+            remote.app.setLoginItemSettings({
+              openAtLogin: !!toBeEnabled,
+              path: fileSystem.existsSync(autostartVBS) ? autostartVBS : remote.app.getPath("exe"),
             });
           } catch (error) {
             console.error(error);
             rej(error);
+            return;
           }
           res(true);
         }
@@ -133,16 +151,14 @@ const RyzenControllerSettingsDefinitions: RyzenControllerSettingDefinitionList =
       win32: true,
     },
     apply() {
-      return new Promise(resolve => {
-        resolve(true);
-      });
+      return Promise.resolve(true);
     },
   },
   minimizeToTray: {
     displayTitle: false,
     name: getTranslation("appContext.minimizeToTray.name", "Minimize to tray"),
     type: "boolean",
-    default: false,
+    default: true,
     short_description: getTranslation(
       "appContext.minimizeToTray.shortDesc",
       "Minimize Ryzen Controller to tray instead of taskbar."
@@ -152,16 +168,14 @@ const RyzenControllerSettingsDefinitions: RyzenControllerSettingDefinitionList =
       win32: true,
     },
     apply() {
-      return new Promise(resolve => {
-        resolve(true);
-      });
+      return Promise.resolve(true);
     },
   },
   reApplyPeriodically: {
     displayTitle: true,
     name: getTranslation("appContext.reApplyPeriodically.name", "Re-apply periodically"),
     type: "range",
-    default: 0,
+    default: 60,
     short_description: getTranslation(
       "appContext.reApplyPeriodically.shortDesc",
       "Allow you to re-apply RyzenAdj settings periodically (every X seconds)."
@@ -175,35 +189,33 @@ const RyzenControllerSettingsDefinitions: RyzenControllerSettingDefinitionList =
       win32: true,
     },
     apply(seconds) {
-      // @ts-ignore
-      let parsedSeconds: number = parseInt(seconds) >= 0 ? parseInt(seconds) * 1000 : 0;
-      if (!isNumber(parsedSeconds)) {
-        return new Promise((resolve, reject) => {
-          reject("ERROR: Value must be of number type.");
-        });
-      }
+      const parsedInt = parseInt(String(seconds), 10);
+      const parsedMs = !Number.isNaN(parsedInt) && parsedInt > 0 ? parsedInt * 1000 : 0;
+
       return new Promise((resolve, reject) => {
         try {
-          let intervalId = electronSettings.get(reApplyPeriodicallySettingsKey);
-          clearInterval(intervalId);
-          intervalId = false;
+          if (reApplyTimerId) {
+            clearInterval(reApplyTimerId);
+            reApplyTimerId = null;
+          }
           electronSettings.set(reApplyPeriodicallySettingsKey, false);
 
-          if (parsedSeconds <= 0) {
+          if (parsedMs <= 0) {
             resolve(false);
             return;
           }
 
-          electronSettings.set(
-            reApplyPeriodicallySettingsKey,
-            setInterval(() => {
-              let preset = electronSettings.get(appContextSettingsKey).currentSettings;
-              if (!isPresetValid(preset)) {
-                return;
-              }
-              executeRyzenAdj(createRyzenAdjCommandLine(preset), false);
-            }, parsedSeconds)
-          );
+          reApplyTimerId = setInterval(() => {
+            const preset = electronSettings.get(appContextSettingsKey)?.currentSettings;
+            if (!preset || !isPresetValid(preset)) {
+              return;
+            }
+            const cmd = createRyzenAdjCommandLine(preset);
+            if (cmd.length > 0) {
+              executeRyzenAdj(cmd, false);
+            }
+          }, parsedMs);
+          electronSettings.set(reApplyPeriodicallySettingsKey, true);
           resolve(true);
         } catch (error) {
           reject(error);
@@ -228,36 +240,30 @@ const RyzenControllerSettingsDefinitions: RyzenControllerSettingDefinitionList =
       linux: true,
       win32: true,
     },
-    apply(seconds) {
-      // @ts-ignore
-      let parsedSeconds: number = parseInt(seconds);
-      if (!isNumber(parsedSeconds)) {
-        return new Promise((resolve, reject) => {
-          reject("ERROR: Value must be of number type.");
-        });
+    apply(ms) {
+      const parsed = parseInt(String(ms), 10);
+      if (Number.isNaN(parsed)) {
+        return Promise.reject("ERROR: Value must be of number type.");
       }
-      return new Promise((resolve, reject) => {
-        resolve(true);
-      });
+      return Promise.resolve(true);
     },
   },
   ryzenAdjPath: {
     displayTitle: true,
     name: getTranslation("appContext.ryzenAdjPath.name", "RyzenAdj path"),
     type: "path",
-    default: "\\bin\\ryzenadj.exe",
+    default: "",
     short_description: getTranslation("appContext.ryzenAdjPath.shortDesc", "The full path to ryzenadj binary."),
     compatibility: {
       linux: true,
       win32: true,
     },
-    apply(path) {
+    apply(customPath) {
       return new Promise((resolve, reject) => {
-        if (!path) {
-          path = getRyzenAdjExecutablePath();
-        }
-        if (!fileSystem.existsSync(path)) {
+        const targetPath = customPath ? String(customPath) : getRyzenAdjExecutablePath();
+        if (!fileSystem.existsSync(targetPath)) {
           reject(ryzenAdjPathWrongPathText);
+          return;
         }
         resolve(true);
       });
@@ -269,14 +275,9 @@ const RyzenControllerSettingsDefinitions: RyzenControllerSettingDefinitionList =
     type: "path",
     default: false,
     short_description: "",
-    compatibility: {
-      linux: false,
-      win32: false,
-    },
+    compatibility: { linux: false, win32: false },
     apply() {
-      return new Promise(resolve => {
-        resolve(true);
-      });
+      return Promise.resolve(true);
     },
   },
   onLaptopPluggedOut: {
@@ -285,14 +286,9 @@ const RyzenControllerSettingsDefinitions: RyzenControllerSettingDefinitionList =
     type: "path",
     default: false,
     short_description: "",
-    compatibility: {
-      linux: false,
-      win32: false,
-    },
+    compatibility: { linux: false, win32: false },
     apply() {
-      return new Promise(resolve => {
-        resolve(true);
-      });
+      return Promise.resolve(true);
     },
   },
   onRCStart: {
@@ -301,14 +297,9 @@ const RyzenControllerSettingsDefinitions: RyzenControllerSettingDefinitionList =
     type: "path",
     default: false,
     short_description: "",
-    compatibility: {
-      linux: false,
-      win32: false,
-    },
+    compatibility: { linux: false, win32: false },
     apply() {
-      return new Promise(resolve => {
-        resolve(true);
-      });
+      return Promise.resolve(true);
     },
   },
   onSessionResume: {
@@ -317,14 +308,9 @@ const RyzenControllerSettingsDefinitions: RyzenControllerSettingDefinitionList =
     type: "path",
     default: false,
     short_description: "",
-    compatibility: {
-      linux: false,
-      win32: false,
-    },
+    compatibility: { linux: false, win32: false },
     apply() {
-      return new Promise(resolve => {
-        resolve(true);
-      });
+      return Promise.resolve(true);
     },
   },
 };
@@ -332,48 +318,51 @@ const RyzenControllerSettingsDefinitions: RyzenControllerSettingDefinitionList =
 const getSettingDefinition = function(
   name: keyof RyzenControllerSettingDefinitionList
 ): RyzenControllerSettingDefinition | false {
-  if (RyzenControllerSettingsDefinitions.hasOwnProperty(name)) {
+  if (Object.prototype.hasOwnProperty.call(RyzenControllerSettingsDefinitions, name)) {
     return RyzenControllerSettingsDefinitions[name];
   }
   return false;
 };
 
+const seeded5800HPresets = getDefault5800HPresets();
+const defaultInitialPreset = seeded5800HPresets[CURATED_5800H_PRESETS[0].name];
+
 const defaultRyzenControllerAppContext: RyzenControllerAppContextType = {
-  latestSettings: defaultPreset,
-  currentSettings: defaultPreset,
-  presets: {},
+  latestSettings: defaultInitialPreset,
+  currentSettings: defaultInitialPreset,
+  presets: seeded5800HPresets,
   settings: {
     autoStartOnBoot: false,
     minimizeOnLaunch: false,
-    minimizeToTray: false,
-    reApplyPeriodically: false,
+    minimizeToTray: true,
+    reApplyPeriodically: 60,
     statusUpdateInterval: 2000,
     ryzenAdjPath: "",
-    onLaptopPluggedIn: false,
-    onLaptopPluggedOut: false,
-    onRCStart: false,
+    onLaptopPluggedIn: CURATED_5800H_PRESETS[1].name,
+    onLaptopPluggedOut: CURATED_5800H_PRESETS[3].name,
+    onRCStart: CURATED_5800H_PRESETS[0].name,
     onSessionResume: false,
   },
   updateLatestSettings() {},
-  updateCurrentSettings(list) {},
-  addPreset(name, preset) {},
-  removePreset(name) {},
-  updateSettings(settings) {},
+  updateCurrentSettings() {},
+  addPreset() {},
+  removePreset() {},
+  updateSettings() {},
 };
 
 const isPresetValid = function(preset: PartialRyzenAdjOptionListType): boolean {
   try {
     for (const key in preset) {
-      // @ts-ignore
-      const arg: RyzenAdjArguments = key;
-      if (!defaultPreset.hasOwnProperty(arg)) {
+      if (!Object.prototype.hasOwnProperty.call(preset, key)) continue;
+      const arg = key as RyzenAdjArguments;
+      const def = getOptionDefinition(arg);
+      if (!Object.prototype.hasOwnProperty.call(defaultPreset, arg) || !def) {
         throw new Error(`ERROR: key "${arg}" in preset does not exist in defaultPreset.`);
       } else {
-        const value = preset[arg]?.value || -1;
-        const min = getOptionDefinition(arg).min;
-        const max = getOptionDefinition(arg).max;
-        if (min > value || value > max) {
-          throw new Error(`ERROR: "${arg}" with value ${value} is out of bound (${min} - ${max}) in preset.`);
+        const rawVal = preset[arg]?.value;
+        const value = typeof rawVal === "number" ? rawVal : def.default;
+        if (def.min > value || value > def.max) {
+          throw new Error(`ERROR: "${arg}" with value ${value} is out of bound (${def.min} - ${def.max}) in preset.`);
         }
       }
     }
@@ -384,71 +373,73 @@ const isPresetValid = function(preset: PartialRyzenAdjOptionListType): boolean {
   return true;
 };
 
-let loadedContext = electronSettings.get(appContextSettingsKey);
-let context = defaultRyzenControllerAppContext;
+const loadedContext = electronSettings.get(appContextSettingsKey);
+let context: RyzenControllerAppContextType = defaultRyzenControllerAppContext;
 if (loadedContext) {
+  const mergedPresets: RyzenAdjOptionListNamedType = {
+    ...seeded5800HPresets,
+  };
+  if (loadedContext.presets) {
+    for (const name of Object.keys(loadedContext.presets)) {
+      mergedPresets[name] = mergeWithDefaultPreset(loadedContext.presets[name]);
+    }
+  }
   context = {
     ...defaultRyzenControllerAppContext,
     ...loadedContext,
+    latestSettings: mergeWithDefaultPreset(loadedContext.latestSettings),
+    currentSettings: mergeWithDefaultPreset(loadedContext.currentSettings),
+    presets: mergedPresets,
+    settings: {
+      ...defaultRyzenControllerAppContext.settings,
+      ...(loadedContext.settings || {}),
+    },
   };
 }
 
 const RyzenControllerAppContext = createContext<RyzenControllerAppContextType>(context);
 RyzenControllerAppContext.displayName = "RyzenControllerAppContext";
 
-const persistentSave = function(context: RyzenControllerAppContextType) {
-  let savedContext: RyzenControllerAppContextType = {
-    ...context,
-    currentSettings: context.latestSettings,
+const persistentSave = function(ctx: RyzenControllerAppContextType) {
+  const savedContext = {
+    latestSettings: ctx.latestSettings,
+    currentSettings: ctx.currentSettings,
+    presets: ctx.presets,
+    settings: ctx.settings,
   };
   electronSettings.set(appContextSettingsKey, savedContext);
+  try {
+    const { ipcRenderer } = window.require("electron");
+    ipcRenderer.send("update-tray-presets", Object.keys(ctx.presets || {}));
+  } catch (e) {
+    // ignore outside electron
+  }
 };
 
-const executeRyzenAdjUsingPreset = function(presetName: string): boolean {
-  const presets = electronSettings.get(appContextSettingsKey)?.presets;
-  if (!presets.hasOwnProperty(presetName)) {
+const executeRyzenAdjUsingPreset = function(presetName: string, presetOverride?: RyzenAdjOptionListType): boolean {
+  const presets = electronSettings.get(appContextSettingsKey)?.presets || context.presets;
+  const targetPreset = presetOverride || (presets && presets[presetName]);
+  if (!targetPreset) {
     return false;
   }
-  if (!isPresetValid(presets[presetName])) {
+  const normalized = mergeWithDefaultPreset(targetPreset);
+  if (!isPresetValid(normalized)) {
     NotificationContext.warning(invalidPresetText);
     return false;
   }
-  executeRyzenAdj(createRyzenAdjCommandLine(presets[presetName]));
+  executeRyzenAdj(createRyzenAdjCommandLine(normalized));
   return true;
 };
 
 const checkIfNewerReleaseExist = function(): void {
-  const currentVersion = process.env?.REACT_APP_VERSION;
-  if (!currentVersion) {
-    return;
-  }
-
-  fetch("https://gitlab.com/api/v4/projects/11046417/releases")
-    .then(response => response.json())
-    .then(data => {
-      const last_released_version = data[0]?.tag_name;
-      if (!last_released_version) {
-        throw new Error("Unable to check for new release");
-      }
-      if (compareVersions.compare(currentVersion, last_released_version, "<")) {
-        return true;
-      }
-      return false;
-    })
-    .then((isNewReleaseExist: boolean) => {
-      if (isNewReleaseExist) {
-        NotificationContext.talk(newReleaseAvailableText);
-      }
-    })
-    .catch(err => {
-      console.warn(err);
-    });
+  // Disabled legacy GitLab update check for custom 5800H edition.
 };
 
 export default RyzenControllerAppContext;
 export {
   context as defaultRyzenControllerAppContext,
   defaultPreset,
+  getDefault5800HPresets,
   persistentSave,
   RyzenControllerSettingsDefinitions,
   getSettingDefinition,

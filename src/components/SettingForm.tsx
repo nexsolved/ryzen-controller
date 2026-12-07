@@ -70,7 +70,7 @@ class SettingForm extends React.PureComponent<SettingFormProps> {
   findFile(event: React.MouseEvent<HTMLButtonElement>): void {
     event.preventDefault();
     const allowedFiles =
-      window.require("electron").remote.process.platform === "linux"
+      window.require("@electron/remote").process.platform === "linux"
         ? []
         : [
             {
@@ -79,9 +79,9 @@ class SettingForm extends React.PureComponent<SettingFormProps> {
             },
           ];
     window
-      .require("electron")
-      .remote.dialog.showOpenDialog({
-        properties: ["onpenFile"],
+      .require("@electron/remote")
+      .dialog.showOpenDialog({
+        properties: ["openFile"],
         filters: allowedFiles,
       })
       .then((data: ElectronFileDialogType) => {

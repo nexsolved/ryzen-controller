@@ -1,25 +1,30 @@
-/// <reference types="react-scripts" />
+/// <reference types="vite/client" />
 
 /* Add language here */
-type AvailableLanguages = "en" | "fr" | "ch" | "de" | "tr" | "ko";
+type AvailableLanguages = "pt" | "en" | "es" | "fr" | "ch" | "de" | "tr" | "ru" | "ua" | "ko";
 
 type RyzenControllerTabForRyzenAdj = "power" | "cpu" | "gpu";
 
 type RyzenAdjArguments =
   | "--slow-time="
   | "--psi0-current="
+  | "--vrm-current="
   | "--vrmmax-current="
   | "--min-gfxclk="
   | "--max-gfxclk="
   | "--min-fclk-frequency="
   | "--max-fclk-frequency="
   | "--tctl-temp="
+  | "--apu-skin-temp="
+  | "--set-coall="
   | "--stapm-limit="
   | "--stapm-time="
   | "--fast-limit="
-  | "--slow-limit=";
+  | "--slow-limit="
+  | "--power-saving"
+  | "--max-performance";
 
-type RyzenAdjConverter = "toHex" | "roundTen" | "toThousand" | null;
+type RyzenAdjConverter = "toHex" | "roundTen" | "toThousand" | "toCurveOptimizer" | "flagOnly" | null;
 
 type RyzenAdjOptionDefinition = {
   description: string;
@@ -31,6 +36,7 @@ type RyzenAdjOptionDefinition = {
   default: number;
   ryzenadj_arg: RyzenAdjArguments;
   ryzenadj_value_convert: RyzenAdjConverter;
+  isFlag?: boolean;
 };
 
 type RyzenAdjOptionValue = {
@@ -125,3 +131,7 @@ type PresetsOnlineContextType = {
   upvote(presetId: number): Promise<ApiPreset>;
   downvote(presetId: number): Promise<ApiPreset>;
 };
+
+interface Window {
+  require: NodeRequire;
+}

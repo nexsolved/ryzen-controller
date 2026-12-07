@@ -1,7 +1,7 @@
 import { createContext } from "react";
 import { Systeminformation } from "systeminformation";
 
-const hasher = require("object-hash");
+import hasher from "object-hash";
 
 export type SysInfoState = {
   cpu: Systeminformation.CpuData | false;
@@ -30,7 +30,7 @@ const createMachineSignature = function(data: SysInfoState): string | false {
     "mem.total": data.mem.total,
     "cpu.manufacturer": data.cpu.manufacturer,
     "cpu.brand": data.cpu.brand,
-    "cpu.speedmax": data.cpu.speedmax,
+    "cpu.speedmax": data.cpu.speedMax || data.cpu.speed,
     "cpu.physicalCores": data.cpu.physicalCores,
     "cpu.cores": data.cpu.cores,
     "gpu.controllers": data.graphics.controllers,

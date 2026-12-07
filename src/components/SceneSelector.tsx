@@ -9,7 +9,7 @@ const powerTitleText = getTranslation("sceneSelector.powerTitle", "Power");
 const statusTitleText = getTranslation("sceneSelector.statusTitle", "Status");
 const presetsTitleText = getTranslation("sceneSelector.presetsTitle", "Presets");
 const settingsTitleText = getTranslation("sceneSelector.settingsTitle", "Settings");
-const releasesTitleText = getTranslation("sceneSelector.releasesTitle", "Releases");
+const aboutTitleText = getTranslation("sceneSelector.aboutTitle", "Sobre");
 
 function Tabs(props: { tabName: string; tabLocation: string; currentLocation: string }) {
   let isActive = "";
@@ -44,15 +44,7 @@ function SceneSelector() {
                       <Tabs tabName={statusTitleText} tabLocation="/status" currentLocation={currentLocation} />
                       <Tabs tabName={presetsTitleText} tabLocation="/presets" currentLocation={currentLocation} />
                       <Tabs tabName={settingsTitleText} tabLocation="/settings" currentLocation={currentLocation} />
-                      <li>
-                        <a
-                          href="https://gitlab.com/ryzen-controller-team/ryzen-controller/-/releases"
-                          onClick={openExternal("https://gitlab.com/ryzen-controller-team/ryzen-controller/-/releases")}
-                        >
-                          <span uk-icon="link"></span>
-                          {releasesTitleText}
-                        </a>
-                      </li>
+                      <Tabs tabName={aboutTitleText} tabLocation="/about" currentLocation={currentLocation} />
                     </ul>
                   );
                 }}
@@ -73,7 +65,7 @@ function SceneSelector() {
 function openExternal(url: string) {
   return function openExternalNow(e: React.MouseEvent<HTMLAnchorElement>) {
     e.preventDefault();
-    window.require("electron").remote.shell.openExternal(url);
+    window.require("@electron/remote").shell.openExternal(url);
     return false;
   };
 }

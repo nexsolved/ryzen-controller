@@ -6,7 +6,7 @@ import LightModeContext from "../contexts/LightModeContext";
 import NotificationContext from "../contexts/NotificationContext";
 import { getTranslation, variablesInTranslation } from "../contexts/LocaleContext";
 
-const UIkit = require("uikit");
+import UIkit from "uikit";
 
 const applyText = getTranslation("ryzenAdjBottomBar.apply", "Apply");
 const createPresetText = getTranslation("ryzenAdjBottomBar.createPreset", "Create preset");

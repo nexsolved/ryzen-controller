@@ -56,7 +56,7 @@ function SysInfoCards() {
                   {cpu.manufacturer} {cpu.brand}
                   <br />
                   {variablesInTranslation(cpuPerfDescText, {
-                    speedmax: cpu.speedmax,
+                    speedmax: String(cpu.speedMax || cpu.speed || ""),
                     physicalCores: cpu.physicalCores.toString(),
                     cores: cpu.cores.toString(),
                   })}
