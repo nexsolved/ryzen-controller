@@ -2,7 +2,22 @@
 
 Versão modernizada, traduzida para **Português (Brasil)** e calibrada especialmente para donos de notebooks **Lenovo IdeaPad Gaming 3 15ACH6 (82MJ)** com processadores **AMD Ryzen 5 5600H / Ryzen 7 5800H** (e compatível com outros notebooks Ryzen 5000H).
 
+[![Baixar última versão](https://img.shields.io/badge/Download-v2.7.0%20(Windows%2064--bit)-1e87f0?style=for-the-badge)](https://github.com/nexsolved/ryzen-controller-ideapad-gaming-3/releases/latest)
+
 Baseado no projeto original [Ryzen Controller](https://gitlab.com/ryzen-controller-team/ryzen-controller) e alimentado pelo [FlyGoat/RyzenAdj](https://github.com/FlyGoat/RyzenAdj) **`v0.16.0`** estável.
+
+---
+
+## Capturas de Tela
+
+### Perfis Prontos (1 clique para aplicar)
+![Perfis Prontos — Lenovo IdeaPad Gaming 3](docs/screenshots/perfis-prontos.jpg)
+
+### Controles da CPU em Português com Explicações Didáticas
+![Aba CPU em Português](docs/screenshots/aba-cpu.jpg)
+
+### Monitoramento de Temperatura e Consumo em Tempo Real
+![Aba Status — Monitoramento em Tempo Real](docs/screenshots/aba-status.png)
 
 ---
 
