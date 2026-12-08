@@ -1,13 +1,12 @@
 <div align="center">
 
-# 🔥❄️ Ryzen Controller — Lenovo IdeaPad Gaming 3 Edition
+# 🔥❄️ Ryzen Controller em Português (PT-BR) — Lenovo IdeaPad Gaming 3 Edition
 
-**Versão modernizada, 100% em Português (PT-BR) e calibrada para notebooks Lenovo IdeaPad Gaming 3 15ACH6 (AMD Ryzen 5 5600H / Ryzen 7 5800H)**  
-*(Também compatível com outros notebooks AMD Ryzen 5000H)*
+**Baixar Ryzen Controller atualizado em Português (Windows 10 / 11) — Como reduzir temperatura e controlar TDP em notebooks AMD Ryzen 5 5600H, Ryzen 7 5800H e linha Ryzen 5000H (calibrado para Lenovo IdeaPad Gaming 3 15ACH6)**
 
-[![Download v2.7.0](https://img.shields.io/badge/⬇️%20Download-v2.7.0%20(Windows%2064--bit)-1e87f0?style=for-the-badge)](https://github.com/nexsolved/ryzen-controller-ideapad-gaming-3/releases/latest)
+[![Download v2.7.0](https://img.shields.io/badge/⬇️%20Download-v2.7.0%20(Windows%2064--bit)-1e87f0?style=for-the-badge)](https://github.com/nexsolved/ryzen-controller-ptbr/releases/latest)
 [![Telegram](https://img.shields.io/badge/Telegram-@AKALISK8-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/AKALISK8)
-[![GitHub Stars](https://img.shields.io/github/stars/nexsolved/ryzen-controller-ideapad-gaming-3?style=for-the-badge&color=f5a623&label=⭐%20Estrelas)](https://github.com/nexsolved/ryzen-controller-ideapad-gaming-3/stargazers)
+[![GitHub Stars](https://img.shields.io/github/stars/nexsolved/ryzen-controller-ptbr?style=for-the-badge&color=f5a623&label=⭐%20Estrelas)](https://github.com/nexsolved/ryzen-controller-ptbr/stargazers)
 
 </div>
 
@@ -76,7 +75,7 @@ Cada opção do programa tem uma **explicação clara e direta logo abaixo do t�
 
 ## 📥 Como Baixar e Usar
 
-1. Acesse a aba **[Releases](https://github.com/nexsolved/ryzen-controller-ideapad-gaming-3/releases/latest)**.
+1. Acesse a aba **[Releases](https://github.com/nexsolved/ryzen-controller-ptbr/releases/latest)**.
 2. Escolha a versão que preferir:
    - **`Ryzen Controller Setup 2.7.0.exe` (Recomendado):** instalador completo em Português, cria atalhos e abre em menos de 1 segundo.
    - **`Ryzen Controller 2.7.0.exe` (Portátil):** não precisa instalar, basta abrir direto.
@@ -94,7 +93,7 @@ Vou **continuar mantendo e evoluindo este projeto**, trazendo melhorias, correç
 - ⭐ **Se este programa ajudou a esfriar seu notebook, deixe uma estrela (Star) aqui no topo do repositório!** Isso ajuda outras pessoas que passam pelo mesmo problema a encontrarem o projeto.
 - 👀 **Salve/acompanhe o repositório** para receber futuras atualizações *(o próprio programa também te avisa automaticamente quando sair versão nova!)*.
 - 💬 **Tem sugestões, ideias de novos recursos ou encontrou algum bug?**
-  - Abra uma **[Issue aqui no GitHub](https://github.com/nexsolved/ryzen-controller-ideapad-gaming-3/issues)** ou
+  - Abra uma **[Issue aqui no GitHub](https://github.com/nexsolved/ryzen-controller-ptbr/issues)** ou
   - Fale direto comigo no **Telegram:** **[@AKALISK8](https://t.me/AKALISK8)**
 
 ---
@@ -117,6 +116,6 @@ npm run dist-pack-win
 
 ## ❤️ Créditos & Licenças
 
-- **Esta edição (IdeaPad Gaming 3):** [nexsolved/ryzen-controller-ideapad-gaming-3](https://github.com/nexsolved/ryzen-controller-ideapad-gaming-3) por **gvbrielsv** ([@nexsolved](https://github.com/nexsolved) | Telegram: [@AKALISK8](https://t.me/AKALISK8))
+- **Esta edição (PT-BR / IdeaPad Gaming 3):** [nexsolved/ryzen-controller-ptbr](https://github.com/nexsolved/ryzen-controller-ptbr) por **gvbrielsv** ([@nexsolved](https://github.com/nexsolved) | Telegram: [@AKALISK8](https://t.me/AKALISK8))
 - **Projeto original (descontinuado):** [Ryzen Controller Team](https://gitlab.com/ryzen-controller-team/ryzen-controller) *(CC0-1.0)*
 - **Backend de controle SMU:** [FlyGoat/RyzenAdj](https://github.com/FlyGoat/RyzenAdj) *(LGPL)*
