@@ -1,5 +1,7 @@
 <div align="center">
 
+**🇧🇷 Português (Brasil)** &nbsp;|&nbsp; **[🇺🇸 Read in English](README.en.md)**
+
 # 🔥❄️ Ryzen Controller em Português (PT-BR) — Lenovo IdeaPad Gaming 3 Edition
 
 **Baixar Ryzen Controller atualizado em Português (Windows 10 / 11) — Como reduzir temperatura e controlar TDP em notebooks AMD Ryzen 5 5600H, Ryzen 7 5800H e linha Ryzen 5000H (calibrado para Lenovo IdeaPad Gaming 3 15ACH6)**
