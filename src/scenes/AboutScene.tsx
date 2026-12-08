@@ -122,7 +122,7 @@ class AboutScene extends React.Component<{}, AboutSceneState> {
                 <li>
                   <strong>Esta edição (IdeaPad Gaming 3):</strong>{" "}
                   <a href={GITHUB_REPO_URL} onClick={e => { e.preventDefault(); openExternal(GITHUB_REPO_URL); }}>
-                    github.com/nexsolved/ryzen-controller-ptbr
+                    github.com/nexsolved/ryzen-controller
                   </a>
                 </li>
                 <li>

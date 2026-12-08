@@ -6,9 +6,9 @@
 
 **Modernized Ryzen Controller fork for Windows 10 / 11 — Lower CPU temperatures and control TDP on AMD Ryzen 5 5600H, Ryzen 7 5800H & Ryzen 5000H laptops (tuned for Lenovo IdeaPad Gaming 3 15ACH6)**
 
-[![Download v2.7.0](https://img.shields.io/badge/⬇️%20Download-v2.7.0%20(Windows%2064--bit)-1e87f0?style=for-the-badge)](https://github.com/nexsolved/ryzen-controller-ptbr/releases/latest)
+[![Download v2.7.0](https://img.shields.io/badge/⬇️%20Download-v2.7.0%20(Windows%2064--bit)-1e87f0?style=for-the-badge)](https://github.com/nexsolved/ryzen-controller/releases/latest)
 [![Telegram](https://img.shields.io/badge/Telegram-@AKALISK8-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/AKALISK8)
-[![GitHub Stars](https://img.shields.io/github/stars/nexsolved/ryzen-controller-ptbr?style=for-the-badge&color=f5a623&label=⭐%20Stars)](https://github.com/nexsolved/ryzen-controller-ptbr/stargazers)
+[![GitHub Stars](https://img.shields.io/github/stars/nexsolved/ryzen-controller?style=for-the-badge&color=f5a623&label=⭐%20Stars)](https://github.com/nexsolved/ryzen-controller/stargazers)
 
 </div>
 
@@ -68,7 +68,7 @@ Not sure what values to use? Open the **Presets** tab (or right-click the **Wind
 
 ## 📥 How to Download & Use
 
-1. Go to **[Releases](https://github.com/nexsolved/ryzen-controller-ptbr/releases/latest)**.
+1. Go to **[Releases](https://github.com/nexsolved/ryzen-controller/releases/latest)**.
 2. Download your preferred build:
    - **`Ryzen Controller Setup 2.7.0.exe` (Recommended):** full Windows installer, creates Desktop & Start Menu shortcuts, launches in **< 1 second**.
    - **`Ryzen Controller 2.7.0.exe` (Portable):** no installation needed — just download and run.
@@ -86,7 +86,7 @@ I'm **actively maintaining and improving this fork** based on community feedback
 - ⭐ **If this helped cool down your laptop, leave a Star at the top of the repo** so other Ryzen laptop owners can find it too!
 - 👀 **Watch / bookmark the repo** for upcoming updates *(the app also notifies you automatically when a new release drops)*.
 - 💬 **Found a bug or have an idea/feature request?**
-  - Open an **[Issue on GitHub](https://github.com/nexsolved/ryzen-controller-ptbr/issues)** or
+  - Open an **[Issue on GitHub](https://github.com/nexsolved/ryzen-controller/issues)** or
   - Reach out on **Telegram:** **[@AKALISK8](https://t.me/AKALISK8)**
 
 ---
@@ -109,6 +109,6 @@ npm run dist-pack-win
 
 ## ❤️ Credits & Licenses
 
-- **This fork (PT-BR / IdeaPad Gaming 3 Edition):** [nexsolved/ryzen-controller-ptbr](https://github.com/nexsolved/ryzen-controller-ptbr) by **gvbrielsv** ([@nexsolved](https://github.com/nexsolved) | Telegram: [@AKALISK8](https://t.me/AKALISK8))
+- **This fork (PT-BR / IdeaPad Gaming 3 Edition):** [nexsolved/ryzen-controller](https://github.com/nexsolved/ryzen-controller) by **gvbrielsv** ([@nexsolved](https://github.com/nexsolved) | Telegram: [@AKALISK8](https://t.me/AKALISK8))
 - **Original project (discontinued):** [Ryzen Controller Team](https://gitlab.com/ryzen-controller-team/ryzen-controller) *(CC0-1.0)*
 - **SMU Control Backend:** [FlyGoat/RyzenAdj](https://github.com/FlyGoat/RyzenAdj) *(LGPL)*

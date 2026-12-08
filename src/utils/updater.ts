@@ -1,7 +1,7 @@
 import { compareVersions } from "compare-versions";
 
 export const GITHUB_OWNER = "nexsolved";
-export const GITHUB_REPO = "ryzen-controller-ptbr";
+export const GITHUB_REPO = "ryzen-controller";
 export const GITHUB_REPO_URL = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}`;
 export const GITHUB_RELEASES_URL = `${GITHUB_REPO_URL}/releases`;
 export const CURRENT_APP_VERSION = "2.7.0";
